@@ -10,6 +10,8 @@ import { ItemList } from '@/components/ItemList';
 import { ItemGroup } from '@/components/ItemGroup';
 import { Item } from '@/components/Item';
 import { t } from '@/text';
+import { EmptyMainScreen } from '@/components/EmptyMainScreen';
+import { shouldShowTerminalSetupScreen } from '@/auth/postCreateAccountNavigation';
 
 export default function TerminalConnectScreen() {
     const router = useRouter();
@@ -50,7 +52,13 @@ export default function TerminalConnectScreen() {
         router.back();
     };
 
-    // Show placeholder for mobile platforms
+    // Mobile users reach this route after first account creation or from
+    // navigation commands, so show the scanner setup page directly.
+    if (shouldShowTerminalSetupScreen(Platform.OS)) {
+        return <EmptyMainScreen />;
+    }
+
+    // Show placeholder for other non-web platforms
     if (Platform.OS !== 'web') {
         return (
             <ItemList>
