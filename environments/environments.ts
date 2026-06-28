@@ -651,6 +651,20 @@ function commandRun(service: string, serviceArgs: string[] = []) {
     const envVars = buildEnvVars(envDir, config.serverPort, config.expoPort);
     const mergedEnv = { ...process.env, ...envVars };
 
+    function runHappyAppScript(scriptName: string): never {
+        const args = serviceArgs.length ? [scriptName, "--", ...serviceArgs] : [scriptName];
+        const result = spawnSync(
+            "pnpm",
+            args,
+            {
+                cwd: path.join(REPO_ROOT, "packages", "happy-app"),
+                env: mergedEnv,
+                stdio: "inherit",
+            }
+        );
+        process.exit(result.status ?? 1);
+    }
+
     switch (service) {
         case "server": {
             console.log(`Starting server for environment "${envName}" on port ${config.serverPort}...`);
@@ -683,17 +697,11 @@ function commandRun(service: string, serviceArgs: string[] = []) {
         }
         case "ios": {
             console.log(`Starting iOS app for environment "${envName}"...`);
-            const result = spawnSync(
-                "pnpm",
-                ["ios"],
-                {
-                    cwd: path.join(REPO_ROOT, "packages", "happy-app"),
-                    env: mergedEnv,
-                    stdio: "inherit",
-                }
-            );
-            process.exit(result.status ?? 1);
-            break;
+            return runHappyAppScript("ios:dev");
+        }
+        case "ios:metro": {
+            console.log(`Starting iOS dev client for environment "${envName}"...`);
+            return runHappyAppScript("ios:dev:metro");
         }
         case "android": {
             console.log(`Starting Android app for environment "${envName}"...`);
@@ -724,7 +732,7 @@ function commandRun(service: string, serviceArgs: string[] = []) {
             break;
         }
         default:
-            console.error(`Unknown service: "${service}". Use: server, web, ios, android, cli`);
+            console.error(`Unknown service: "${service}". Use: server, web, ios, ios:metro, android, cli`);
             process.exit(1);
     }
 }
@@ -1008,7 +1016,7 @@ async function main(): Promise<void> {
             break;
         case "run":
             if (!args[0]) {
-                console.error("Usage: pnpm env:server | pnpm env:web | pnpm env:cli");
+                console.error("Usage: pnpm env:server | pnpm env:web | pnpm env:ios | pnpm env:ios:metro | pnpm env:cli");
                 process.exit(1);
             }
             commandRun(args[0], args.slice(1));
@@ -1051,6 +1059,7 @@ Usage:
   pnpm env:server           Start the server (current environment)
   pnpm env:web              Start the web app (current environment)
   pnpm env:ios              Start the iOS app (current environment)
+  pnpm env:ios:metro        Open installed iOS dev client without rebuilding native code
   pnpm env:android          Start the Android app (current environment)
   pnpm env:cli              Start the CLI (current environment)
 

@@ -63,7 +63,8 @@ pnpm install
 
 ```bash
 pnpm --filter happy-app start          # Expo dev server
-pnpm --filter happy-app ios:dev        # iOS simulator
+pnpm --filter happy-app ios:dev        # iOS simulator, rebuild/install dev variant
+pnpm --filter happy-app ios:dev:metro  # iOS simulator, reuse installed dev client
 pnpm --filter happy-app android:dev    # Android emulator
 pnpm web                                # Browser (shortcut)
 pnpm --filter happy-app typecheck      # Run after all changes
@@ -78,6 +79,20 @@ The app has three build variants — all can be installed simultaneously on the 
 | Production | `com.ex3ndr.happy` | Happy | App Store release |
 
 Swap `ios:dev` for `ios:preview` or `ios:production` (same for `android:`).
+
+For local app debugging against the repo's isolated Happy environment:
+
+```bash
+pnpm env:up:authenticated  # or reuse the current environment
+pnpm env:ios               # build/install Happy (dev) on the iOS simulator
+pnpm env:ios:metro         # JS-only loop after the dev client is installed
+```
+
+Use `pnpm env:ios` when the simulator build is missing, native config changed, or native dependencies changed.
+For ordinary TypeScript/React app changes, prefer `pnpm env:ios:metro` so Metro reopens the installed dev client on the environment's Expo port without rebuilding native code.
+The env-managed commands pass the current local server URL and log receiver URL through Expo environment variables.
+If Expo generates native `ios/` or `android/` folders during local simulator work, keep them out of the commit.
+When attaching simulator proof to a PR, redact local credentials and never paste `EXPO_PUBLIC_DEV_TOKEN`, `EXPO_PUBLIC_DEV_SECRET`, or `environments/data/envs/*/env.sh`.
 
 #### macOS Desktop (Tauri)
 
