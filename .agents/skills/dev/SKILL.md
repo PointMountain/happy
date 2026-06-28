@@ -91,7 +91,8 @@ App auto-reloads on source changes. Point the CLI or the Expo app at it with `HA
 
 ```bash
 pnpm --filter happy-app start           # expo start (Metro bundler)
-pnpm --filter happy-app ios:dev         # iOS simulator, development variant
+pnpm --filter happy-app ios:dev         # iOS simulator, rebuild/install development variant
+pnpm --filter happy-app ios:dev:metro   # iOS simulator, reuse installed dev client
 pnpm --filter happy-app android:dev
 pnpm --filter happy-app web             # web build, served locally
 pnpm --filter happy-app tauri:dev       # macOS desktop app
@@ -102,6 +103,16 @@ Variants:
     development    com.slopus.happy.dev       # hot reload, internal
     preview        com.slopus.happy.preview   # OTA / beta testing
     production     com.ex3ndr.happy           # App Store
+
+Local iOS simulator debugging against an isolated Happy environment:
+
+```bash
+pnpm env:up:authenticated  # or reuse the current environment
+pnpm env:ios               # build/install Happy (dev) on the simulator
+pnpm env:ios:metro         # JS-only loop after the dev client is installed
+```
+
+Use `pnpm env:ios` only when the development build is missing, native config changed, or native dependencies changed. For ordinary TypeScript/React changes, use `pnpm env:ios:metro`; it keeps the current environment's local server URL, log receiver URL, dev auth, and Expo port. If Expo generates native `ios/` or `android/` folders during local simulator work, keep them out of the commit. Do not paste `EXPO_PUBLIC_DEV_TOKEN`, `EXPO_PUBLIC_DEV_SECRET`, or `environments/data/envs/*/env.sh` into PR proof.
 
 ### Rebuild and reinstall the desktop .app
 

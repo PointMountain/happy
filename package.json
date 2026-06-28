@@ -16,6 +16,7 @@
         "env:server": "tsx environments/environments.ts run server",
         "env:web": "tsx environments/environments.ts run web",
         "env:ios": "tsx environments/environments.ts run ios",
+        "env:ios:metro": "tsx environments/environments.ts run ios:metro",
         "env:android": "tsx environments/environments.ts run android",
         "env:cli": "tsx environments/environments.ts run cli",
         "env:seed": "tsx environments/environments.ts seed",
